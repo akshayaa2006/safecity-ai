@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeCity AI – Smart Crime Reporting &amp; Public Safety</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0b0b0d;--red:#b8901a;--bg:#f6f4ee;--card:#fff;--tx:#17150f;--mu:#6b6556;--bd:#e6e0cf;--ok:#1f9d6b;--wn:#e59f0b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#1a1710;--red:#d4af37;--bg:#0b0b0c;--card:#151515;--tx:#f3efe2;--mu:#a9a28d;--bd:#2a2618;color-scheme:dark}}
+:root[data-theme="dark"]{--navy:#1a1710;--red:#d4af37;--bg:#0b0b0c;--card:#151515;--tx:#f3efe2;--mu:#a9a28d;--bd:#2a2618;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font-family:Inter,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+h1,h2,h3{margin:0 0 .5rem;line-height:1.2;font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px}a{color:inherit}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 22px;background:var(--navy);color:#fff;flex-wrap:wrap;border-bottom:2px solid #c9a227}
+.logo{font-weight:800;font-size:1.15rem;display:flex;gap:8px;align-items:center;cursor:pointer}.logo i{background:var(--red);border-radius:9px;padding:3px 8px;font-style:normal}
+.nav .links{display:flex;gap:16px;flex:1;flex-wrap:wrap}.nav a{text-decoration:none;opacity:.85;font-size:.92rem}.nav a:hover{opacity:1}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff;font-size:.92rem;transition:.2s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0003}.btn.red{background:var(--red);color:#111}.btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}.btn.sm{padding:5px 10px;font-size:.8rem}
+.hero{background:linear-gradient(135deg,#050505,#1a1608 55%,#5c4710);color:#fff;padding:70px 22px;text-align:center}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem)}.hero p{max-width:640px;margin:0 auto 24px;opacity:.9}.hero .btn{margin:5px}
+.sec{max-width:1100px;margin:auto;padding:44px 20px}.sec>h2{text-align:center;font-size:1.7rem}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;animation:up .4s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.stat b{display:block;font-size:2rem;color:var(--red)}.stat span{color:var(--mu);font-size:.85rem}
+.ic{font-size:1.8rem}.muted{color:var(--mu);font-size:.88rem}
+footer{background:var(--navy);color:#cfd8f3;padding:30px 20px;text-align:center;font-size:.88rem}
+.dash{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 60px)}
+.side{background:var(--card);border-right:1px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:4px}
+.side button{text-align:left;border:0;background:none;color:var(--tx);padding:10px 12px;border-radius:10px;cursor:pointer;font-size:.92rem}
+.side button.on,.side button:hover{background:var(--navy);color:#fff}
+.main{padding:20px;min-width:0}
+@media(max-width:800px){.dash{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--bd)}.side button{white-space:nowrap}}
+label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.tag{padding:2px 9px;border-radius:99px;font-size:.74rem;font-weight:700;background:#f3e8c0;color:#5a4608;white-space:nowrap}.tag.High{background:#ffd9dd;color:#a3111f}.tag.Medium{background:#ffecc2;color:#8a5a00}.tag.Low{background:#d6f5e6;color:#116b47}
+.tl{border-left:3px solid var(--bd);margin:8px 0 0 6px;padding-left:14px}.tl div{margin-bottom:8px;position:relative;font-size:.85rem}.tl div:before{content:"";position:absolute;left:-21px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.sos{width:150px;height:150px;border-radius:50%;border:0;background:radial-gradient(#ff4d5e,#c1121f);color:#fff;font-size:1.6rem;font-weight:800;cursor:pointer;animation:pulse 2s infinite;display:block;margin:10px auto}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #d6283988}70%{box-shadow:0 0 0 26px #d6283900}100%{box-shadow:0 0 0 0 #d6283900}}
+.modal{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}.modal .card{max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;z-index:99;display:none;max-width:90vw}.toast.err{background:var(--red)}
+.chat{height:260px;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg)}.chat p{margin:0 0 8px;padding:8px 11px;border-radius:12px;max-width:85%}.chat .u{background:var(--navy);color:#fff;margin-left:auto}.chat .b{background:var(--card);border:1px solid var(--bd)}
+.warn{background:#fff3cd;color:#664d03;border-radius:10px;padding:8px 12px;font-size:.82rem;margin:8px 0}
+canvas{max-height:230px}.hide{display:none!important}
+</style></head><body>
+<div class="nav"><div class="logo" onclick="go('home')"><i>🛡</i>SafeCity AI</div>
+<div class="links" id="nl"><a href="#home" data-t="home">Home</a><a href="#about" data-t="about">About</a><a href="#services" data-t="services">Services</a><a href="#resources" data-t="res">Safety Resources</a><a href="#contact" data-t="contact">Contact</a></div>
+<button class="btn sm ghost" onclick="toggleLang()" id="lb">தமிழ்</button><button class="btn sm ghost" onclick="toggleTheme()">🌓</button><span id="net" class="tag" title="Connection status"></span>
+<span id="na"><button class="btn sm red" onclick="openAuth('login')" data-t="login">Login</button> <button class="btn sm ghost" onclick="openAuth('reg')" data-t="reg">Register</button></span></div>
+
+<main id="v-home">
+<section class="hero" id="home"><h1 data-t="h1">Your Safety, Our Priority</h1>
+<p data-t="hp">An AI-assisted platform connecting citizens, police officers and administrators for fast crime reporting, emergency assistance and public safety awareness.</p>
+<button class="btn red" onclick="needLogin('citizen','report')" data-t="rc">Report a Crime</button>
+<button class="btn" style="background:#fff;color:#c1121f" onclick="needLogin('citizen','sos')">🚨 Emergency SOS</button>
+<a class="btn ghost" href="#about" data-t="lm">Learn More</a></section>
+<section class="sec"><div class="grid" id="hs"></div></section>
+<section class="sec" id="about"><h2>About the Project</h2><p class="muted" style="text-align:center;max-width:760px;margin:auto">SafeCity AI is a B.Tech IT capstone prototype. It routes reports through AI-assisted classification and urgency flagging, with humans making every final decision. It never labels people or communities as criminals.</p></section>
+<section class="sec" id="services"><h2>Features</h2><div class="grid">
+<div class="card"><div class="ic">📝</div><h3>Smart Reporting</h3><p class="muted">Form, voice and GPS, with AI category suggestions.</p></div>
+<div class="card"><div class="ic">🚨</div><h3>Emergency SOS</h3><p class="muted">Confirmed, location-aware alerts to your trusted contacts.</p></div>
+<div class="card"><div class="ic">🧠</div><h3>AI Triage</h3><p class="muted">Classification, urgency flags and duplicate detection for review.</p></div>
+<div class="card"><div class="ic">📊</div><h3>Analytics</h3><p class="muted">Trends and hotspot heatmaps on verified data only.</p></div>
+<div class="card"><div class="ic">🔐</div><h3>Evidence Vault</h3><p class="muted">Role-restricted evidence and full audit logs.</p></div>
+<div class="card"><div class="ic">🤖</div><h3>Safety Assistant</h3><p class="muted">English and Tamil guidance, never a replacement for responders.</p></div></div></section>
+<section class="sec"><h2>How It Works</h2><div class="grid">
+<div class="card stat"><b>1</b>Citizen submits report or SOS</div><div class="card stat"><b>2</b>AI suggests category and urgency</div><div class="card stat"><b>3</b>Admin verifies and assigns an officer</div><div class="card stat"><b>4</b>Officer investigates, citizen tracks status</div></div></section>
+<section class="sec" id="resources"><h2>Emergency Contacts (India)</h2><div class="grid" id="ec"></div></section>
+<section class="sec" id="contact"><h2>Contact</h2><p class="muted" style="text-align:center">support@safecity-demo.example · Chennai, Tamil Nadu (demo contact details)</p></section>
+<footer>© 2026 SafeCity AI – Capstone prototype. In an emergency call 112 first. · <a href="#home">Top</a> · <a href="#services">Services</a> · <a href="#resources">Resources</a></footer>
+</main>
+
+<main id="v-app" class="hide"><div class="dash"><nav class="side" id="sd"></nav><div class="main" id="mn"></div></div></main>
+
+<div class="modal" id="am"><div class="card" id="ab"></div></div>
+<div class="toast" id="ts"></div>
+
+<script>
+/* ---------- Data & state (demo: in-memory + localStorage; production uses Flask/MySQL API) ---------- */
+const $=s=>document.querySelector(s);
+const CATS=["Theft","Assault","Cybercrime","Harassment","Domestic Violence","Fraud","Vandalism","Missing Person","Other"];
+const KW={Theft:"stolen steal theft robbery snatch burglary pickpocket",Assault:"attack assault hit beaten fight weapon knife gun",Cybercrime:"online hacked phishing otp upi cyber account password scam",Harassment:"harass stalk follow threat eve teasing abuse",
+"Domestic Violence":"husband wife domestic dowry beating home",Fraud:"fraud cheated cheat fake money loan",Vandalism:"vandal damage broke graffiti property",["Missing Person"]:"missing lost child disappeared kidnap"};
+const URG="weapon knife gun bleeding attack kidnap fire threat dying injured unconscious";
+const STAT=["Submitted","Under Review","Assigned","Investigation in Progress","Resolved","Closed"];
+const T={en:{home:"Home",about:"About",services:"Services",res:"Safety Resources",contact:"Contact",login:"Login",reg:"Register",h1:"Your Safety, Our Priority",rc:"Report a Crime",lm:"Learn More"},
+ta:{home:"முகப்பு",about:"எங்களைப் பற்றி",services:"சேவைகள்",res:"பாதுகாப்பு வளங்கள்",contact:"தொடர்பு",login:"உள்நுழை",reg:"பதிவு செய்",h1:"உங்கள் பாதுகாப்பு, எங்கள் முன்னுரிமை",rc:"குற்றம் புகாரளி",lm:"மேலும் அறிக"}};
+const USERS={"citizen@demo.in":{p:"Citizen@123",role:"citizen",name:"Akshayaa (Demo Citizen)"},"officer@demo.in":{p:"Officer@123",role:"police",name:"Insp. Ravi Kumar"},"admin@demo.in":{p:"Admin@123",role:"admin",name:"System Admin"}};
+const D=(d)=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+const mk=(id,t,ds,c,s,pr,x,y,u,a,v,d)=>({id,title:t,desc:ds,cat:c,status:s,pri:pr,x,y,user:u,officer:a,verified:v,date:D(d),notes:[],hist:[[D(d),"Submitted"]].concat(s!="Submitted"?[[D(d-1),s]]:[]),ai:c});
+let S={user:null,lang:"en",view:"home",panel:"overview",reports:[
+mk("CR-2026-10231","Phone snatched near bus stop","Two men on a bike snatched my phone near Adyar bus stop evening","Theft","Investigation in Progress","Medium",62,70,"citizen@demo.in","officer@demo.in",1,12),
+mk("CR-2026-10244","Phone stolen at Adyar bus stop","Someone snatched my mobile phone at the Adyar bus stop yesterday evening","Theft","Submitted","Low",63,71,"x@demo.in",null,0,2),
+mk("CR-2026-10198","Phishing call – UPI fraud","Caller asked OTP and withdrew money from my account online","Cybercrime","Resolved","Medium",40,35,"citizen@demo.in","officer@demo.in",1,40),
+mk("CR-2026-10260","Man with knife threatening shopkeeper","Armed man with a knife is threatening shopkeepers near T Nagar market","Assault","Under Review","High",35,55,"y@demo.in",null,0,0),
+mk("CR-2026-10150","Bike theft from apartment parking","My bike was stolen from the parking basement overnight","Theft","Assigned","Medium",72,40,"z@demo.in","officer@demo.in",1,25),
+mk("CR-2026-10120","Online harassment on social media","Repeated abusive messages and threats from an unknown account","Harassment","Closed","Low",50,25,"w@demo.in","officer@demo.in",1,60),
+mk("CR-2026-10099","Shop window vandalised","Group broke shop glass and damaged property late night","Vandalism","Resolved","Low",25,65,"v@demo.in","officer@demo.in",1,75)],
+contacts:[{n:"Mother",p:"+91 90000 00001"},{n:"Friend – Priya",p:"+91 90000 00002"}],notes:[["Your report CR-2026-10231 is now Investigation in Progress",D(1)],["Welcome to SafeCity AI",D(5)]],
+audit:[[new Date().toISOString().slice(0,16).replace("T"," "),"system","Demo data loaded"]],chat:[]};
+try{const c=localStorage.getItem("sc_contacts");if(c)S.contacts=JSON.parse(c)}catch(e){}
+const log=(a,w)=>S.audit.unshift([new Date().toISOString().slice(0,16).replace("T"," "),w||(S.user&&S.user.email)||"anon",a]);
+
+/* ---------- Helpers ---------- */
+const tr=k=>(T[S.lang][k]||T.en[k]);
+function applyLang(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tr(e.dataset.t));$("#lb").textContent=S.lang=="en"?"தமிழ்":"English"}
+function toggleLang(){S.lang=S.lang=="en"?"ta":"en";applyLang()}
+function toggleTheme(){const r=document.documentElement,d=getComputedStyle(r).colorScheme=="dark";r.dataset.theme=d?"light":"dark";if(S.view!="home")render()}
+function toast(m,e){const t=$("#ts");t.textContent=m;t.className="toast"+(e?" err":"");t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3800)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tok=s=>new Set(s.toLowerCase().match(/[a-z]{4,}/g)||[]);
+function classify(txt){const t=tok(txt);let best="Other",sc=0;for(const c in KW){const n=KW[c].split(" ").filter(w=>t.has(w)||[...t].some(x=>x.startsWith(w.slice(0,5)))).length;if(n>sc){sc=n;best=c}}
+const u=URG.split(" ").filter(w=>[...t].some(x=>x.startsWith(w.slice(0,5)))).length;return{cat:best,conf:Math.min(95,40+sc*18),urgent:u>0,pri:u>1?"High":u==1?"Medium":"Low"}}
+function dupes(r){const a=tok(r.title+" "+r.desc);return S.reports.filter(o=>o.id!=r.id&&o.cat==r.cat).map(o=>{const b=tok(o.title+" "+o.desc);const i=[...a].filter(x=>b.has(x)).length;return{o,s:i/(a.size+b.size-i||1)}}).filter(x=>x.s>.22).sort((p,q)=>q.s-p.s)}
+const tag=(t)=>`<span class="tag ${t}">${t}</span>`;
+
+/* ---------- Landing ---------- */
+$("#hs").innerHTML=[["1,248","Reports handled (demo)"],["87%","Resolved within 30 days (demo)"],["24/7","Emergency guidance"],["3","Connected roles"]].map(a=>`<div class="card stat"><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
+$("#ec").innerHTML=[["112","National Emergency"],["100","Police"],["108","Ambulance"],["1091","Women Helpline"],["1098","Child Helpline"],["1930","Cyber Crime Helpline"]].map(a=>`<div class="card stat"><b>${a[0]}</b><a href="tel:${a[0]}" class="btn sm red">Call</a> ${a[1]}</div>`).join("");
+
+/* ---------- Auth (demo only: credentials checked in browser; real build uses hashed passwords + JWT on the server) ---------- */
+function openAuth(m){const a=$("#ab");$("#am").classList.add("on");
+if(m=="login")a.innerHTML=`<h3>Login</h3><label>Email</label><input id="le" type="email" value="citizen@demo.in"><label>Password</label><input id="lp" type="password" value="Citizen@123"><div class="warn">Demo accounts: citizen@demo.in / Citizen@123 · officer@demo.in / Officer@123 · admin@demo.in / Admin@123</div><button class="btn" onclick="doLogin()">Login</button> <button class="btn ghost sm" onclick="openAuth('forgot')">Forgot password?</button> <button class="btn ghost sm" onclick="openAuth('reg')">Register</button> <button class="btn ghost sm" onclick="closeAuth()">Cancel</button>`;
+else if(m=="reg")a.innerHTML=`<h3>Create account</h3><label>Full name</label><input id="rn"><label>Email</label><input id="re" type="email"><label>Password (min 8, letters+digit)</label><input id="rp" type="password"><button class="btn" onclick="doReg()">Send OTP</button> <button class="btn ghost sm" onclick="closeAuth()">Cancel</button>`;
+else if(m=="otp")a.innerHTML=`<h3>Verify OTP</h3><div class="warn">Demo: no SMS/email is sent. Your demo OTP is <b>${S.otp}</b>. A real build sends it via an email/SMS provider.</div><input id="oc" placeholder="6-digit OTP"><br><br><button class="btn" onclick="doOtp()">Verify</button>`;
+else a.innerHTML=`<h3>Reset password</h3><label>Email</label><input id="fe" type="email"><div class="warn">Demo: a real build emails a time-limited reset link.</div><button class="btn" onclick="toast('If the account exists, a reset link would be emailed (demo).');closeAuth()">Send reset link</button>`}
+const closeAuth=()=>$("#am").classList.remove("on");
+function doLogin(){const e=$("#le").value.trim().toLowerCase(),u=USERS[e];if(!u||u.p!==$("#lp").value)return toast("Invalid email or password",1);S.user={email:e,...u};log("Login ("+u.role+")");closeAuth();enter(S.after)}
+function doReg(){const n=$("#rn").value.trim(),e=$("#re").value.trim().toLowerCase(),p=$("#rp").value;
+if(n.length<3||!/^\S+@\S+\.\S+$/.test(e)||p.length<8||!/\d/.test(p)||!/[a-zA-Z]/.test(p))return toast("Enter a valid name, email and a password of 8+ chars with letters and a digit",1);
+if(USERS[e])return toast("Email already registered",1);S.pend={n,e,p};S.otp=String(Math.floor(1e5+Math.random()*9e5));openAuth("otp")}
+function doOtp(){if($("#oc").value!==S.otp)return toast("Incorrect OTP",1);const q=S.pend;USERS[q.e]={p:q.p,role:"citizen",name:q.n};S.user={email:q.e,...USERS[q.e]};log("Registered");closeAuth();toast("Account verified");enter("overview")}
+function needLogin(role,panel){S.after=panel;if(S.user&&S.user.role=="citizen")return enter(panel);openAuth("login")}
+function logout(){log("Logout");S.user=null;S.view="home";$("#v-app").classList.add("hide");$("#v-home").classList.remove("hide");$("#na").innerHTML=`<button class="btn sm red" onclick="openAuth('login')">${tr("login")}</button> <button class="btn sm ghost" onclick="openAuth('reg')">${tr("reg")}</button>`;$("#nl").classList.remove("hide")}
+function enter(p){S.view=S.user.role;S.panel=(S.user.role=="citizen"&&p)||"overview";$("#v-home").classList.add("hide");$("#v-app").classList.remove("hide");$("#nl").classList.add("hide");
+$("#na").innerHTML=`<span style="font-size:.85rem">${esc(S.user.name)}</span> <button class="btn sm ghost" onclick="logout()">Logout</button>`;scrollTo(0,0);render()}
+function go(v){if(v=="home"&&S.user)return enter("overview");location.hash="home"}
+
+/* ---------- Rendering ---------- */
+const MENU={citizen:[["overview","📊 Overview"],["report","📝 Report a Crime"],["track","🔎 Track Reports"],["sos","🚨 Emergency SOS"],["contacts","👥 Contacts"],["chat","🤖 Safety Assistant"],["safety","🗺 Nearby & Tips"],["profile","⚙ Profile"]],
+police:[["overview","📂 My Cases"],["profile","⚙ Profile"]],admin:[["overview","📊 Dashboard"],["reports","🗂 Reports"],["dupes","🧬 Duplicates"],["map","🔥 Hotspots"],["audit","📜 Audit Log"]]};
+function render(){const r=S.user.role;$("#sd").innerHTML=MENU[r].map(m=>`<button class="${S.panel==m[0]?"on":""}" onclick="S.panel='${m[0]}';render()">${m[1]}</button>`).join("");
+$("#mn").innerHTML=(P[r+"_"+S.panel]||P[r+"_overview"])();if(P.after)P.after();P.after=null;netUpdate();scrollTo(0,0)}
+const stats=(rs)=>{const c=f=>rs.filter(f).length;return[["Total",rs.length],["Pending",c(r=>["Submitted","Under Review"].includes(r.status))],["Investigating",c(r=>["Assigned","Investigation in Progress"].includes(r.status))],["Resolved",c(r=>["Resolved","Closed"].includes(r.status))]]};
+const cards=a=>`<div class="grid">${a.map(x=>`<div class="card stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>`;
+const mine=()=>S.reports.filter(r=>r.user==S.user.email);
+const tl=r=>`<div class="tl">${r.hist.map(h=>`<div><b>${h[1]}</b> <span class="muted">${h[0]}</span></div>`).join("")}</div>`;
+const P={};
+P.citizen_overview=()=>`<h2>Welcome, ${esc(S.user.name)}</h2>${cards(stats(mine()))}<div class="grid" style="margin-top:16px"><div class="card"><h3>Quick actions</h3><button class="btn red sm" onclick="S.panel='report';render()">Report</button> <button class="btn sm" onclick="S.panel='sos';render()">SOS</button> <button class="btn sm ghost" onclick="S.panel='chat';render()">Ask assistant</button></div>
+<div class="card"><h3>🔔 Notifications</h3>${S.notes.map(n=>`<div class="muted">${esc(n[0])} · ${n[1]}</div>`).join("")}</div><div class="card"><h3>Emergency</h3><a class="btn red sm" href="tel:112">112</a> <a class="btn sm" href="tel:100">100</a> <a class="btn sm" href="tel:108">108</a> <a class="btn sm" href="tel:1091">1091</a></div><div class="card"><h3>📶 Network</h3><div id="nwc" class="muted"></div></div></div>`;
+P.citizen_report=()=>`<h2>Report a Crime</h2><div class="card"><div class="row"><div><label>Incident title</label><input id="rt"></div><div><label>Category <span class="muted">(AI can suggest)</span></label><select id="rc"><option value="">Select…</option>${CATS.map(c=>`<option>${c}</option>`).join("")}</select></div></div>
+<label>Description</label><textarea id="rd" rows="4" oninput="aiHint()"></textarea><div id="ah" class="warn hide"></div>
+<button class="btn sm ghost" id="vb" onclick="voice()">🎤 Dictate (Web Speech)</button>
+<div class="row"><div><label>Date and time</label><input id="rdt" type="datetime-local"></div><div><label>Location</label><input id="rl" placeholder="Area / landmark"></div></div>
+<button class="btn sm ghost" onclick="gps()" style="margin-top:8px">📍 Use my GPS (asks permission)</button> <span id="gs" class="muted"></span>
+<label>Evidence (images / PDF, max 5 MB)</label><input id="rf" type="file" accept="image/*,.pdf" multiple><label>Witness info (optional)</label><input id="rw">
+<label><input type="checkbox" id="ra" style="width:auto"> Report anonymously (some offences may still require identification)</label><br><button class="btn red" onclick="submitReport()">Submit report</button></div>`;
+function aiHint(){const t=$("#rd").value,h=$("#ah");if(t.length<15){h.classList.add("hide");return}const c=classify(t);h.classList.remove("hide");h.innerHTML=`🤖 AI suggestion: <b>${c.cat}</b> (${c.conf}% confidence)${c.urgent?" · urgency indicators found, flagged for human review":""} <button class="btn sm" onclick="$('#rc').value='${c.cat}'">Use</button>`}
+function voice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast("Speech recognition is not supported in this browser",1);const r=new R();r.lang=S.lang=="ta"?"ta-IN":"en-IN";r.onresult=e=>{$("#rd").value+=" "+e.results[0][0].transcript;aiHint();toast("Transcribed – please review and edit")};r.onerror=()=>toast("Voice capture failed",1);r.start();toast("Listening…")}
+function gps(cb){if(!navigator.geolocation)return toast("Geolocation unavailable",1);navigator.geolocation.getCurrentPosition(p=>{S.pos=[p.coords.latitude.toFixed(5),p.coords.longitude.toFixed(5)];const g=$("#gs");if(g)g.textContent="Captured: "+S.pos.join(", ");if(cb)cb()},()=>toast("Location permission denied",1),{timeout:10000})}
+function submitReport(){const t=$("#rt").value.trim(),d=$("#rd").value.trim(),c=$("#rc").value,dt=$("#rdt").value,l=$("#rl").value.trim();
+if(t.length<5||d.length<20||!c||!dt||(!l&&!S.pos))return toast("Complete title (5+), description (20+), category, date and a location",1);
+for(const f of $("#rf").files){if(f.size>5e6||!/^(image\/|application\/pdf)/.test(f.type))return toast("Invalid file: "+f.name,1)}
+const a=classify(d),id="CR-2026-"+Math.floor(1e4+Math.random()*9e4);
+const r=mk(id,t,d,c,"Submitted",a.pri,30+Math.random()*40,25+Math.random()*50,$("#ra").checked?"anon@demo.in":S.user.email,null,0,0);r.ai=a.cat;r.urgent=a.urgent;r.loc=l||S.pos.join(",");
+S.reports.unshift(r);S.notes.unshift(["Report "+id+" submitted",D(0)]);log("Report "+id+" submitted");toast("Submitted. Complaint ID: "+id);S.panel="track";render()}
+P.citizen_track=()=>`<h2>Track My Reports</h2>${mine().map(r=>`<div class="card" style="margin-bottom:12px"><b>${r.id}</b> · ${esc(r.title)} ${tag(r.status)}<div class="muted">${r.cat} · ${r.date}${r.officer?" · Officer: Insp. Ravi Kumar":""}</div>${tl(r)}</div>`).join("")||"<p>No reports yet.</p>"}`;
+P.citizen_sos=()=>`<h2>Emergency SOS</h2><div class="card" style="text-align:center"><p class="muted">Call <b>112</b> first in a life-threatening emergency. This demo has no police integration.</p><div id="nw2" class="warn hide"></div><button class="sos" onclick="$('#sc').classList.add('on')">SOS</button><div id="so"></div></div>
+<div class="modal" id="sc"><div class="card"><h3>Confirm SOS?</h3><p class="muted">Your location (with permission) will be prepared for your trusted contacts.</p><button class="btn red" onclick="sos()">Yes, activate</button> <button class="btn ghost" onclick="$('#sc').classList.remove('on')">Cancel</button></div></div>`;
+function sos(){$("#sc").classList.remove("on");const ref="SOS-"+Date.now().toString(36).toUpperCase();log("SOS "+ref);
+const go=()=>{const loc=S.pos?`https://maps.google.com/?q=${S.pos.join(",")}`:"location unavailable";const msg=encodeURIComponent("EMERGENCY – I need help. My location: "+loc+" Ref "+ref);
+$("#so").innerHTML=`<p><b>Reference:</b> ${ref}</p><p>${S.pos?"📍 "+S.pos.join(", "):"Location not shared"}</p><div class="warn">Alert status: <b>prepared, NOT sent automatically</b>. No SMS gateway or police integration is configured in this demo. Use the buttons to send it yourself.</div>${S.contacts.map(c=>`<p>${esc(c.n)} – <a class="btn sm red" href="sms:${encodeURIComponent(c.p)}?body=${msg}">Send SMS</a></p>`).join("")||"<p>No trusted contacts saved.</p>"}<a class="btn red" href="tel:112">📞 Call 112</a>`};
+S.pos=null;if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{S.pos=[p.coords.latitude.toFixed(5),p.coords.longitude.toFixed(5)];go()},go,{timeout:8000});else go()}
+P.citizen_contacts=()=>`<h2>Trusted Contacts</h2><div class="card"><div class="row"><input id="cn" placeholder="Name"><input id="cp" placeholder="Phone"></div><br><button class="btn" onclick="addC()">Add</button></div><div class="card" style="margin-top:12px">${S.contacts.map((c,i)=>`<p>${esc(c.n)} · ${esc(c.p)} <button class="btn sm ghost" onclick="editC(${i})">Edit</button> <button class="btn sm red" onclick="S.contacts.splice(${i},1);saveC();render()">Delete</button></p>`).join("")||"<p>None yet.</p>"}</div>`;
+const saveC=()=>{try{localStorage.setItem("sc_contacts",JSON.stringify(S.contacts))}catch(e){}};
+function addC(){const n=$("#cn").value.trim(),p=$("#cp").value.trim();if(!n||!/^\+?[\d\s-]{8,15}$/.test(p))return toast("Enter a name and valid phone",1);S.contacts.push({n,p});saveC();render()}
+function editC(i){const n=prompt("Name",S.contacts[i].n),p=n&&prompt("Phone",S.contacts[i].p);if(n&&p&&/^\+?[\d\s-]{8,15}$/.test(p)){S.contacts[i]={n,p};saveC();render()}}
+P.citizen_chat=()=>`<h2>Safety Assistant</h2><div class="card"><div class="chat" id="cb">${S.chat.map(m=>`<p class="${m[0]}">${m[1]}</p>`).join("")||'<p class="b">Ask me about reporting, SOS, women safety or cyber fraud (English / தமிழ்).</p>'}</div><div class="warn">I give general guidance only and am not a substitute for police, medical or emergency services. Call 112 in an emergency.</div><div style="display:flex;gap:8px"><input id="ci" placeholder="Type your question" onkeydown="if(event.key=='Enter')ask()"><button class="btn" onclick="ask()">Send</button></div></div>`;
+function ask(){const q=$("#ci").value.trim();if(!q)return;const l=q.toLowerCase(),ta=/[\u0B80-\u0BFF]/.test(q);let a;
+const R=[[/report|புகார்|complaint/,"Open Report a Crime, describe what happened, add location and evidence, and submit. You will get a complaint ID to track.","புகார் அளிக்க 'Report a Crime' பகுதியைத் திறந்து விவரம், இடம், ஆதாரம் சேர்த்து சமர்ப்பிக்கவும். கண்காணிக்க புகார் எண் கிடைக்கும்."],
+[/emergency|sos|danger|ஆபத்து|அவசர/,"In danger? Move to safety and call 112 now. Use the SOS tab to prepare a location message for trusted contacts.","ஆபத்தில் இருந்தால் பாதுகாப்பான இடத்திற்குச் சென்று உடனே 112 அழைக்கவும். SOS பகுதியில் நம்பகமான தொடர்புகளுக்கான இடச் செய்தியைத் தயாரிக்கலாம்."],
+[/women|girl|child|பெண்|குழந்தை/,"Women helpline: 1091. Child helpline: 1098. Share your live location with a trusted contact and move to a crowded, lit place.","பெண்கள் உதவி எண் 1091, குழந்தைகள் 1098. நம்பகமான ஒருவருடன் இருப்பிடத்தைப் பகிர்ந்து, மக்கள் உள்ள வெளிச்சமான இடத்திற்குச் செல்லுங்கள்."],
+[/cyber|upi|otp|fraud|online|சைபர்/,"For cyber fraud call 1930 quickly and report at cybercrime.gov.in. Never share OTPs or PINs.","சைபர் மோசடிக்கு உடனே 1930 அழைத்து cybercrime.gov.in-இல் புகாரளிக்கவும். OTP, PIN யாருடனும் பகிர வேண்டாம்."]];
+const m=R.find(r=>r[0].test(l));a=m?(ta?m[2]:m[1]):(ta?"இதற்கு அருகிலுள்ள காவல் நிலையம் அல்லது 112 ஐ தொடர்பு கொள்ளவும்.":"I am not sure about that. Please contact your nearest police station or call 112.");
+S.chat.push(["u",esc(q)],["b",a]);render();const c=$("#cb");c.scrollTop=c.scrollHeight}
+P.citizen_safety=()=>`<h2>Nearby Services &amp; Safety Tips</h2><div class="grid"><div class="card"><h3>🚓 Police stations</h3><a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/police+station+near+me">Open in Google Maps</a></div><div class="card"><h3>🏥 Hospitals</h3><a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/hospital+near+me">Open in Google Maps</a></div><div class="card"><h3>🛣 Safe route</h3><a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps">Plan route</a></div></div>
+<div class="card" style="margin-top:12px"><h3>Tips</h3><ul><li>Share live location with someone you trust when travelling at night.</li><li>Never share OTPs; banks never ask for them.</li><li>Preserve evidence (screenshots, receipts) before reporting.</li></ul></div>`;
+P.citizen_profile=P.police_profile=()=>`<h2>Profile</h2><div class="card"><p><b>${esc(S.user.name)}</b><br>${esc(S.user.email)} · ${S.user.role}</p><label>Profile picture</label><input type="file" accept="image/*"><label>New password</label><input id="np" type="password"><button class="btn" style="margin-top:10px" onclick="chPw()">Change password</button></div>`;
+function chPw(){const p=$("#np").value;if(p.length<8||!/\d/.test(p))return toast("Min 8 chars incl. a digit",1);USERS[S.user.email].p=p;log("Password changed");toast("Password updated")}
+
+/* Police: sees only cases assigned to this officer (server enforces this in production) */
+P.police_overview=()=>{const rs=S.reports.filter(r=>r.officer==S.user.email);return`<h2>Assigned Cases</h2>${cards(stats(rs))}<div class="card tbl" style="margin-top:14px"><table><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th></th></tr>${rs.map(r=>`<tr><td>${r.id}</td><td>${esc(r.title)}</td><td>${tag(r.pri)}</td><td>${tag(r.status)}</td><td><button class="btn sm" onclick="openCase('${r.id}')">Open</button></td></tr>`).join("")}</table></div>`};
+function openCase(id){const r=S.reports.find(x=>x.id==id);if(r.officer!=S.user.email)return toast("Not permitted",1);$("#ab").innerHTML=`<h3>${r.id}</h3><p>${esc(r.desc)}</p><p class="muted">📍 <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(r.loc||"Chennai")}">Open location in Google Maps</a> (key-based embed in production)</p>
+<label>Status</label><select id="cs">${STAT.map(s=>`<option ${s==r.status?"selected":""}>${s}</option>`).join("")}</select><label>Priority</label><select id="cpr">${["Low","Medium","High"].map(s=>`<option ${s==r.pri?"selected":""}>${s}</option>`).join("")}</select><label>Investigation note</label><textarea id="cn2" rows="2"></textarea>
+${r.notes.map(n=>`<div class="muted">• ${esc(n)}</div>`).join("")}${tl(r)}<button class="btn" onclick="saveCase('${id}')">Save &amp; notify citizen</button> <button class="btn ghost" onclick="closeAuth()">Close</button>`;$("#am").classList.add("on")}
+function saveCase(id){const r=S.reports.find(x=>x.id==id),s=$("#cs").value,n=$("#cn2").value.trim();if(s!=r.status){r.status=s;r.hist.push([D(0),s]);S.notes.unshift(["Report "+id+" is now "+s,D(0)])}r.pri=$("#cpr").value;if(n)r.notes.push(n);log("Case "+id+" updated → "+s);closeAuth();toast("Case updated, citizen notified");render()}
+
+/* Admin */
+P.admin_overview=()=>{const rs=S.reports;P.after=drawCharts;return`<h2>Admin Dashboard</h2>${cards([["Registered users",Object.keys(USERS).length+1280],["Total reports",rs.length],["Pending",stats(rs)[1][1]],["Investigating",stats(rs)[2][1]],["Resolved",stats(rs)[3][1]],["Active SOS alerts",0]])}
+<div class="grid" style="margin-top:14px"><div class="card"><h3>By category</h3><canvas id="c1"></canvas></div><div class="card"><h3>Monthly reports (demo)</h3><canvas id="c2"></canvas></div><div class="card"><h3>Status</h3><canvas id="c3"></canvas></div></div>`};
+let CH=[];function drawCharts(){CH.forEach(c=>c.destroy());CH=[];if(!window.Chart)return;const rs=S.reports,cat=CATS.filter(c=>rs.some(r=>r.cat==c)),css=getComputedStyle(document.documentElement);Chart.defaults.color=css.getPropertyValue("--mu");
+CH.push(new Chart($("#c1"),{type:"bar",data:{labels:cat,datasets:[{data:cat.map(c=>rs.filter(r=>r.cat==c).length),backgroundColor:"#c9a227"}]},options:{plugins:{legend:{display:false}}}}));
+CH.push(new Chart($("#c2"),{type:"line",data:{labels:["Jun","Jul","Aug","Sep","Oct","Nov"],datasets:[{data:[14,19,17,25,22,rs.length+12],borderColor:"#d4af37",tension:.4,fill:false}]},options:{plugins:{legend:{display:false}}}}));
+CH.push(new Chart($("#c3"),{type:"doughnut",data:{labels:STAT,datasets:[{data:STAT.map(s=>rs.filter(r=>r.status==s).length),backgroundColor:["#8c8c8c","#e0c36a","#b8901a","#f3e2a0","#1f9d6b","#4a4a4a"]}]}}))}
+P.admin_reports=()=>`<h2>Reports</h2><div class="card tbl"><table><tr><th>ID</th><th>Report</th><th>AI category</th><th>Priority</th><th>Verified</th><th>Assign</th></tr>${S.reports.map(r=>`<tr><td>${r.id}</td><td>${esc(r.title)} ${r.urgent||r.pri=="High"?"⚠ urgent – review":""}<div class="muted">${r.status}</div></td><td>${r.ai} ${r.ai==r.cat?"":"→ "+r.cat}</td><td><select onchange="setPri('${r.id}',this.value)">${["Low","Medium","High"].map(s=>`<option ${s==r.pri?"selected":""}>${s}</option>`).join("")}</select></td>
+<td>${r.verified?"✅":`<button class="btn sm" onclick="verify('${r.id}')">Verify</button>`}</td><td>${r.officer?"Insp. Ravi Kumar":`<button class="btn sm ghost" onclick="assign('${r.id}')">Assign</button>`}</td></tr>`).join("")}</table></div>`;
+function setPri(id,v){S.reports.find(r=>r.id==id).pri=v;log("Priority "+id+" = "+v)}
+function verify(id){const r=S.reports.find(x=>x.id==id);r.verified=1;if(r.status=="Submitted"){r.status="Under Review";r.hist.push([D(0),r.status])}log("Verified "+id);render()}
+function assign(id){const r=S.reports.find(x=>x.id==id);r.officer="officer@demo.in";r.status="Assigned";r.hist.push([D(0),"Assigned"]);S.notes.unshift(["Report "+id+" assigned to an officer",D(0)]);log("Assigned "+id);render()}
+P.admin_dupes=()=>{const out=S.reports.map(r=>[r,dupes(r)]).filter(x=>x[1].length&&x[0].id<x[1][0].o.id);return`<h2>Possible Duplicates</h2><p class="muted">Text-similarity matches for human review only. Nothing is merged automatically.</p>${out.map(([r,d])=>`<div class="card" style="margin-bottom:10px"><b>${r.id}</b> ${esc(r.title)}<br>↔ <b>${d[0].o.id}</b> ${esc(d[0].o.title)} <span class="tag">${Math.round(d[0].s*100)}% similar</span></div>`).join("")||"<p>No likely duplicates.</p>"}`};
+P.admin_map=()=>{const v=S.reports.filter(r=>r.verified);return`<h2>Hotspot Heatmap</h2><div class="card"><p class="muted">Verified, anonymised historical concentrations only. Not a prediction and not an accusation against any area. Demo uses a schematic map; production uses Google Maps with a server-side key.</p><svg viewBox="0 0 100 80" style="width:100%;background:var(--bg);border-radius:12px"><defs><radialGradient id="g"><stop offset="0" stop-color="#d4af37" stop-opacity=".8"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></radialGradient></defs><path d="M0 55 Q30 50 55 62 T100 58 V80 H0Z" fill="#c9a227" opacity=".18"/>${v.map(r=>`<circle cx="${r.x}" cy="${r.y*.8}" r="12" fill="url(#g)"/>`).join("")}</svg></div>`};
+P.admin_audit=()=>`<h2>Audit Log</h2><div class="card tbl"><table><tr><th>Time</th><th>Actor</th><th>Action</th></tr>${S.audit.map(a=>`<tr><td>${a[0]}</td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join("")}</table></div>`;
+/* Module 1: connection awareness. Browsers expose online/offline and an estimated speed class only; they cannot tell GSM, 4G or 5G apart. */
+function netUpdate(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection,on=navigator.onLine,t=c&&c.effectiveType,b=$("#net");if(!b)return;
+const L={"4g":"4G/5G-class","3g":"3G-class","2g":"2G-class","slow-2g":"2G-class (slow)"},weak=t=="2g"||t=="slow-2g";
+b.textContent=!on?"🔴 Offline":"🟢 Online"+(t?" · "+(L[t]||t):"");b.className="tag "+(!on?"High":weak||t=="3g"?"Medium":"Low");
+const x=$("#nwc");if(x)x.textContent=on?"Connection: "+(t?(L[t]||t):"type not reported by this browser")+(c&&c.downlink?" · ~"+c.downlink+" Mbps":"")+(c&&c.rtt?" · "+c.rtt+" ms latency":"")+". Browsers estimate quality only; they cannot tell GSM, 4G or 5G apart.":"No internet connection. Reports cannot be sent until it returns.";
+const w=$("#nw2");if(w){w.classList.toggle("hide",on&&!weak);w.innerHTML=on?"Weak connection. Voice calls and SMS may work better than data: call <b>112</b> directly.":"<b>No data connection.</b> Call <b>112</b> from your phone dialer or send an SMS; neither needs data."}}
+addEventListener("online",netUpdate);addEventListener("offline",netUpdate);if(navigator.connection)navigator.connection.addEventListener("change",netUpdate);netUpdate();
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeAuth()});applyLang();
+</script></body></html>
